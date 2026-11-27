@@ -56,8 +56,8 @@ experiments:
   - run_name: "run1_resnet18_frozen_baseline"
     backbone: "resnet18"
     batch_size: 64
-    epochs: 3
-    freeze_epochs: 3      # Frozen backbone feature extraction baseline
+    epochs: 2
+    freeze_epochs: 2      # Frozen backbone feature extraction baseline
     unfreeze_mode: "frozen"
     lr_head: 0.001
     lr_finetune: 0.0005
@@ -68,7 +68,7 @@ experiments:
   - run_name: "run2_mobilenetv3_large_finetune"
     backbone: "mobilenet_v3_large"
     batch_size: 64
-    epochs: 4
+    epochs: 3
     freeze_epochs: 1
     unfreeze_mode: "top_blocks"
     lr_head: 0.001
