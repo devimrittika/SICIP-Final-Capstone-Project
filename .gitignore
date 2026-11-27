@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Data (NEVER commit datasets - auto-downloaded into data/)
+data/*
+!data/.gitkeep
+
+# Local evaluation artifacts & temporary checkpoints
+artifacts/*
+!artifacts/.gitkeep
+*.ckpt
+*.tmp
+*.log
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# IMPORTANT: Do NOT ignore mlruns/ — required for MLflow experiment evaluation!

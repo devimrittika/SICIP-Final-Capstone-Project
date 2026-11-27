@@ -1,0 +1,14 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+data
+mlruns
+notebooks
+screenshots
+artifacts
+*.md
+*.pdf
+*.docx
