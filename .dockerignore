@@ -12,3 +12,6 @@ artifacts
 *.md
 *.pdf
 *.docx
+.ipynb_checkpoints
+.pytest_cache
+tests

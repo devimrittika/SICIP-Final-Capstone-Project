@@ -88,7 +88,13 @@ def main() -> None:
         st.info("Upload a blood cell image above to view classification results, class probabilities, and Grad-CAM heatmaps.")
         return
 
-    image = Image.open(uploaded_file)
+    try:
+        image = Image.open(uploaded_file)
+        image.load()
+    except Exception as exc:
+        st.error(f"Could not read the uploaded image file: {exc}")
+        return
+
     with st.spinner("Running transfer-learning inference and computing Grad-CAM..."):
         result = predict_with_gradcam(image, model, metadata, device, alpha=alpha)
 

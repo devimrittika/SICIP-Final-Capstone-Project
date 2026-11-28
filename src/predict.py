@@ -15,7 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 from torchvision import transforms
 
 from src.gradcam import GradCAM, create_gradcam_visuals
@@ -58,8 +58,9 @@ def predict_with_gradcam(
 ) -> Dict:
     image_size = int(metadata["image_size"])
     class_names: List[str] = metadata["class_names"]
+    alpha = float(np.clip(alpha, 0.0, 1.0))
 
-    rgb_pil = image.convert("RGB").resize((image_size, image_size), Image.Resampling.BILINEAR)
+    rgb_pil = ImageOps.exif_transpose(image).convert("RGB").resize((image_size, image_size), Image.Resampling.BILINEAR)
     rgb_uint8 = np.array(rgb_pil, dtype=np.uint8)
 
     tf = transforms.Compose(

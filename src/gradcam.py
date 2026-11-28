@@ -82,6 +82,7 @@ def create_gradcam_visuals(
     alpha: float = 0.45,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Convert normalized [0,1] heatmap into RGB heatmap and blended overlay image."""
+    alpha = float(np.clip(alpha, 0.0, 1.0))
     if rgb_image.dtype != np.uint8:
         rgb_uint8 = np.clip(rgb_image * 255.0, 0, 255).astype(np.uint8)
     else:

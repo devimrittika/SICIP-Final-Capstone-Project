@@ -20,8 +20,9 @@ artifacts/*
 *.tmp
 *.log
 
-# Jupyter Notebook checkpoints
+# Jupyter Notebook checkpoints & test cache
 .ipynb_checkpoints/
+.pytest_cache/
 
 # IDE / OS
 .vscode/
