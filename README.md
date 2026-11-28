@@ -96,8 +96,8 @@ final-project/
 
 ```bash
 # 1. Clone the repository
-git clone <YOUR_PUBLIC_GITHUB_REPO_URL>
-cd final-project
+git clone https://github.com/devimrittika/SICIP-Final-Capstone-Project.git
+cd SICIP-Final-Capstone-Project
 
 # 2. Create and activate a virtual environment (recommended)
 python -m venv .venv
