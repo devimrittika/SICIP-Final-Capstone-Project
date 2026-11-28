@@ -1,177 +1,175 @@
-# Final Project Report
+# Final Capstone Project Report
 
-**Program:** Skills for Industry Competitiveness and Innovation Program (SICIP) — BRAC University  
-**Certification Track:** Machine Learning and Deep Learning  
+**Program:** Skills for Industry Competitiveness and Innovation Program (SICIP) — Advanced Training on Semiconductor and ICT Technology, BRAC University (Batch 2)  
 **Project Title:** Multi-Class Peripheral Blood Cell Classification Using Transfer Learning and Explainable AI (Grad-CAM)  
 **Selected Domain:** Medical Image Analysis with Deep Learning  
-
-> *Note: Copy the sections below into the official `SICIP_TEMPLATE_final_report.docx` template and export as `SICIP_NAME_ID.pdf` for final submission.*
+**Submitted by:** Mrittika Devi Mati (Trainee ID: `100012928`)  
+**Submission Date:** 28 November 2026  
+**Official Report PDF:** [`SICIP_Mrittika_Devi_Mati_100012928.pdf`](SICIP_Mrittika_Devi_Mati_100012928.pdf)
 
 ---
 
 ## 1. Introduction
 
-Automated hematology analysis plays a foundational role in clinical diagnostics, enabling rapid screening of infections, anemia, allergic reactions, and hematological malignancies through differential blood cell counting. Traditionally, laboratory technicians manually inspect stained peripheral blood smears under a microscope—a process that is labor-intensive, subjective, and susceptible to fatigue-induced error.
+### 1.1 Brief Introduction
+This capstone project is developed under the approved domain of **Medical Image Analysis with Deep Learning**. It implements an end-to-end, reproducible multi-class deep learning classification and Explainable AI (XAI) system for microscopic peripheral blood cell images using ImageNet-pretrained Convolutional Neural Network (CNN) backbones and Gradient-weighted Class Activation Mapping (Grad-CAM). The main purpose is to accurately automate the differentiation of eight peripheral blood cell types while providing visual anatomical explanations. In the final system, a user uploads a microscopic blood cell image through a Dockerized Streamlit web application, and the promoted `EfficientNet-B0` model displays the predicted class, calibrated confidence score, a low-confidence safety check, class probability distribution, and side-by-side Grad-CAM heatmaps.
 
-Deep Convolutional Neural Networks (CNNs) initialized via Transfer Learning have transformed medical image classification by transferring rich visual representations learned on large-scale datasets to specialized clinical domains. However, clinical adoption of deep learning requires more than high accuracy: practitioners need **transparency and visual interpretability** to verify that predictions rely on genuine cellular morphology rather than background artifacts.
+### 1.2 Problem Statement
+Manual microscopic inspection of stained peripheral blood smears is slow, labor-intensive, and subject to inter-observer variability—especially across visually similar granulocytic maturation stages or rare leukocyte subtypes. Black-box classifiers also lack interpretability.
+- **System Input:** A single-cell microscopic peripheral blood smear image (`.png`, `.jpg`, or `.jpeg`), standardized to `224×224` RGB.
+- **System Output:** Predicted cell class among 8 clinical classes, confidence percentage, sorted class probability distribution, morphological context summary, and Grad-CAM activation & overlay maps.
+- **Target Users:** Hematology laboratory technicians, clinical researchers, medical AI students, and diagnostic screening workflows.
+- **Why This Matters:** Accurate differential blood cell classification assists screening for infections, inflammation, anemia, and hematologic disorders, while Grad-CAM ensures predictions rely on true cell anatomy rather than background artifacts.
 
-This project presents a complete, reproducible deep learning system that classifies microscopic peripheral blood cells into **8 clinical categories**, tracks comparative experiments with **MLflow**, explains every prediction visually using **Gradient-weighted Class Activation Mapping (Grad-CAM)**, and serves real-time predictions through a **Dockerized Streamlit web application**.
-
----
-
-## 2. Problem Statement
-
-Given a microscopic RGB image of an isolated peripheral blood cell ($224 \times 224$ pixels), the objective is to:
-
-1. Accurately classify the cell into one of **8 clinically distinct classes**: `basophil`, `eosinophil`, `erythroblast`, `immature granulocytes`, `lymphocyte`, `monocyte`, `neutrophil`, and `platelet`.
-2. Mitigate **class imbalance** (`2.74×` ratio between the majority `neutrophil` class and minority `lymphocyte`/`basophil` classes) so minority cell types maintain high recall and F1-score.
-3. Provide **interpretable visual explanations (Grad-CAM)** highlighting the cellular structures (nuclear lobes, cytoplasmic granules, cell boundaries) responsible for each prediction, along with a low-confidence warning for ambiguous or out-of-domain inputs.
-4. Package the inference pipeline into a reproducible, **Docker-served web UI** runnable from a fresh GitHub clone without committing raw datasets.
-
----
-
-## 3. Dataset
-
-The project uses **BloodMNIST** from **MedMNIST v2** (hosted on Zenodo), derived from the Barcelona Peripheral Blood Cell (PBC) dataset published by Acevedo et al. (Hospital Clinic of Barcelona, captured via a CellaVision DM96 analyzer).
-
-- **Total Samples:** `17,092` RGB images at `224 × 224` resolution.
-- **Official Pre-Defined Splits (Zero Data Leakage):**
-  - Training set: `11,959` images (70%)
-  - Validation set: `1,712` images (10%)
-  - Held-out Test set: `3,421` images (20%)
-- **Automated Acquisition:** In compliance with repository hygiene rules, no dataset files are stored on GitHub (`data/` is listed in `.gitignore`). Running `python src/data_download.py` automatically downloads `bloodmnist_224.npz` into `data/raw/` with MD5 checksum verification and exports 24 sample test PNGs into `data/samples/`.
-
-### Dataset Class Distribution
-
-| Class Index | Class Name | Train | Validation | Test | Total | Train Share (%) |
-| :---: | :--- | ---: | ---: | ---: | ---: | ---: |
-| 0 | `basophil` | 852 | 122 | 244 | 1,218 | 7.12% |
-| 1 | `eosinophil` | 2,181 | 312 | 624 | 3,117 | 18.24% |
-| 2 | `erythroblast` | 1,085 | 155 | 311 | 1,551 | 9.07% |
-| 3 | `immature granulocytes` | 2,026 | 290 | 579 | 2,895 | 16.94% |
-| 4 | `lymphocyte` | 849 | 122 | 243 | 1,214 | 7.10% |
-| 5 | `monocyte` | 993 | 143 | 284 | 1,420 | 8.30% |
-| 6 | `neutrophil` | 2,330 | 333 | 666 | 3,329 | 19.48% |
-| 7 | `platelet` | 1,643 | 235 | 470 | 2,348 | 13.74% |
-| **Total** | **8 Classes** | **11,959** | **1,712** | **3,421** | **17,092** | **100.00%** |
-
-Exploratory Data Analysis (`notebooks/exploration.ipynb`) confirmed clean `224 × 224 × 3` uint8 images and highlighted the class imbalance, motivating inverse-frequency class weighting and Macro-F1 as the primary model-selection metric.
+### 1.3 Objectives
+1. Build a leakage-free, automated data acquisition and preprocessing pipeline for `BloodMNIST (224×224)` with domain-valid microscopy augmentations and inverse-frequency class weights.
+2. Train and compare multiple transfer learning backbones (`ResNet18`, `MobileNetV3-Large`, `EfficientNet-B0`) using two-stage partial fine-tuning tracked reproducibly with MLflow.
+3. Integrate hook-based Grad-CAM explainability into both CLI evaluation (correct and failure-case grids) and real-time interactive inference.
+4. Serve the prediction pipeline through an interactive Streamlit UI packaged in a lightweight CPU Docker container (`final-project-app:1.0`) exposing port `8501`.
+5. Maintain clean modular code, 23 automated unit/integration/E2E tests (`tests/test_project.py`), committed MLflow evidence (`mlruns/`), and zero committed datasets for fresh-clone reproducibility.
 
 ---
 
-## 4. Methodology
+## 2. Dataset and Preparation
 
-### 4.1 Preprocessing and Domain-Specific Augmentation
-- **Normalization:** Images are scaled to `[0, 1]` and normalized with ImageNet channel statistics (`mean = [0.485, 0.456, 0.406]`, `std = [0.229, 0.224, 0.225]`).
-- **Training Augmentations:** Random horizontal flips ($p=0.5$), random vertical flips ($p=0.5$), random rotations ($\pm 15^\circ$), and subtle brightness/contrast/saturation jitter. Because microscopic blood cells have no canonical orientation on a slide, flips and rotations are clinically valid label-preserving transformations.
+### 2.1 Dataset Description
+- **Dataset Name & Source:** `BloodMNIST` from MedMNIST v2 (Zenodo Record `10519652`), standardized from the Barcelona Peripheral Blood Cell (PBC) dataset by Acevedo et al. (Hospital Clinic of Barcelona, CellaVision DM96; Mendeley Data DOI: `10.17632/snkd93bnjr.1`).
+- **Number of Samples:** `17,092` RGB images partitioned into official benchmark splits: `11,959` Train (70%), `1,712` Validation (10%), and `3,421` Held-out Test (20%).
+- **Number of Classes:** `8` classes (`basophil`, `eosinophil`, `erythroblast`, `immature granulocytes`, `lymphocyte`, `monocyte`, `neutrophil`, `platelet`).
+- **Input Type & Target Variable:** `224 × 224 × 3` uint8 RGB images; discrete multi-class integer label $y \in \{0, \dots, 7\}$.
 
-### 4.2 Transfer Learning and Two-Stage Fine-Tuning
-Three ImageNet-pretrained architectures were evaluated in `src/model.py`:
-1. **`ResNet18`** (Frozen Backbone Baseline): Pretrained convolutional features frozen; only the dropout + linear classification head trained.
-2. **`MobileNetV3-Large`** (Two-Stage Top-Block Fine-Tuning): Stage 1 warms up the classification head for 1 epoch (`lr = 1e-3`); Stage 2 unfreezes the top semantic blocks (`features[-2:]`) and classifier for Epochs 2–3 (`lr = 5e-4`, `CosineAnnealingLR`).
-3. **`EfficientNet-B0`** (Tuned & Class-Weighted Candidate): Stage 1 head warmup (Epoch 1) followed by Stage 2 `top_blocks` fine-tuning (Epochs 2–4), combined with **inverse-frequency normalized class weights** and **label smoothing (`0.05`)** in `CrossEntropyLoss`, `AdamW` (`weight_decay = 1e-4`), and `dropout = 0.2`.
+| Index | Blood Cell Class | Train | Val | Test | Total | Train Share | Loss Weight |
+| :---: | :--- | ---: | ---: | ---: | ---: | ---: | :---: |
+| 0 | `basophil` | 852 | 122 | 244 | 1,218 | 7.12% | 1.4975 |
+| 1 | `eosinophil` | 2,181 | 312 | 624 | 3,117 | 18.24% | 0.5850 |
+| 2 | `erythroblast` | 1,085 | 155 | 311 | 1,551 | 9.07% | 1.1759 |
+| 3 | `immature granulocytes` | 2,026 | 290 | 579 | 2,895 | 16.94% | 0.6298 |
+| 4 | `lymphocyte` | 849 | 122 | 243 | 1,214 | 7.10% | 1.5028 |
+| 5 | `monocyte` | 993 | 143 | 284 | 1,420 | 8.30% | 1.2849 |
+| 6 | `neutrophil` | 2,330 | 333 | 666 | 3,329 | 19.48% | 0.5476 |
+| 7 | `platelet` | 1,643 | 235 | 470 | 2,348 | 13.74% | 0.7766 |
 
-Partial top-block unfreezing preserves general edge/texture filters in early layers while adapting high-level morphological detectors to blood cell nuclei and granules—also reducing CPU training time by ~2–3× and keeping final model weights compact (`15.61 MB`).
+### 2.2 Data Access
+No dataset files are committed to GitHub (`data/*` is excluded in `.gitignore`, preserving `data/.gitkeep`). `src/data_download.py` automatically downloads `bloodmnist_224.npz` into `data/raw/` via `medmnist` with MD5 checksum verification and zero credentials, and exports 24 unseen test PNGs (3 per class) into `data/samples/`.
 
-### 4.3 Explainable AI via Grad-CAM
-In `src/gradcam.py`, Grad-CAM hooks capture the forward feature maps $A^k \in \mathbb{R}^{u \times v}$ and backward gradients $\frac{\partial y^c}{\partial A^k}$ from the final spatial convolutional block (`features[-1]` in `EfficientNet-B0`). Channel importance weights are computed via global average pooling:
-
-$$\alpha_k^c = \frac{1}{Z} \sum_i \sum_j \frac{\partial y^c}{\partial A_{ij}^k}, \qquad L_{\text{Grad-CAM}}^c = \text{ReLU}\!\left(\sum_k \alpha_k^c A^k\right)$$
-
-The resulting activation map is bilinearly upsampled to `224 × 224`, normalized to `[0, 1]`, mapped to a Jet colormap, and alpha-blended onto the input blood cell image. All in-place activations are disabled at model construction so gradient hooks operate reliably on any architecture.
-
----
-
-## 5. MLflow Experiments
-
-All training runs were tracked under the MLflow experiment **`Blood_Cell_Transfer_Learning`** (`tracking_uri: file:./mlruns`). Each run logged hyperparameters, epoch-level training/validation curves, test-set evaluation metrics, `config.yaml`, `confusion_matrix.png`, `roc_curves.png`, `gradcam_grid.png`, and `classification_report.json`.
-
-### Experimental Comparison
-
-| Run Name | Backbone | Strategy | Class Weights / Smoothing | Best Val Macro-F1 | Test Accuracy | Test Macro-F1 | Test Macro Precision | Test Macro Recall | Test ROC-AUC (OvR) | Duration (CPU) |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `run1_resnet18_frozen_baseline` | `resnet18` | 2 epochs frozen | No / `0.00` | 0.8532 | 86.88% | 0.8455 | 0.8937 | 0.8281 | 0.9897 | 52.49 min |
-| `run2_mobilenetv3_large_finetune` | `mobilenet_v3_large` | 1 frozen + 2 `top_blocks` | No / `0.00` | **0.9779** | 96.93% | 0.9671 | 0.9692 | 0.9658 | **0.9988** | 47.04 min |
-| `run3_efficientnet_b0_weighted_finetune` | `efficientnet_b0` | 1 frozen + 3 `top_blocks` | **Yes / `0.05`** | 0.9727 | **97.43%** | **0.9745** | **0.9725** | **0.9768** | 0.9987 | 75.17 min |
-
-**Key Findings:**
-- Unfreezing only the top semantic blocks jumped test accuracy by **+10.05% to +10.55%** over the frozen `ResNet18` baseline (`86.88%` → `96.93%` / `97.43%`).
-- Adding inverse-frequency class weights and label smoothing in `EfficientNet-B0` improved **Test Macro-F1** from `0.9671` (`MobileNetV3-Large`) to **`0.9745`** and boosted **Test Macro Recall** to **`0.9768`**, confirming stronger generalization on minority classes such as `basophil` (`99.18%` recall) and `lymphocyte` (`99.59%` recall).
-
-*(Insert `screenshots/mlflow_runs.png` and `screenshots/mlflow_charts.png` in the `.docx` report here.)*
+### 2.3 Preprocessing
+- **Resizing & Normalization:** RGB conversion (with EXIF orientation correction in inference), resizing to `224×224`, tensor scaling to `[0, 1]`, and ImageNet normalization (`mean=[0.485, 0.456, 0.406]`, `std=[0.229, 0.224, 0.225]`).
+- **Splits & Integrity:** Official MedMNIST splits preserved; byte-level verification confirmed `24/24` images in `data/samples/` belong exclusively to the `test` split.
+- **Augmentation & Imbalance:** Training uses random horizontal/vertical flips ($p=0.5$), rotations ($\pm 15^\circ$), and subtle color jitter. Inverse-frequency normalized class weights are computed strictly from training labels (`2.74×` ratio between `neutrophil` and `lymphocyte`).
 
 ---
 
-## 6. Results & Error Analysis
+## 3. Methodology
 
-The promoted **`EfficientNet-B0`** checkpoint (`models/best_model.pth`, `15.61 MB`) was evaluated across all **3,421 held-out test images** via `src/evaluate.py`:
+### 3.1 Course Techniques Used
 
-| Class | Precision | Recall | F1-Score | Support |
-| :--- | :---: | :---: | :---: | ---: |
-| `basophil` | 0.9237 | 0.9918 | 0.9565 | 244 |
-| `eosinophil` | 0.9984 | 0.9984 | 0.9984 | 624 |
-| `erythroblast` | 0.9967 | 0.9678 | 0.9821 | 311 |
-| `immature granulocytes` | 0.9408 | 0.9326 | 0.9367 | 579 |
-| `lymphocyte` | 0.9758 | 0.9959 | 0.9857 | 243 |
-| `monocyte` | 0.9717 | 0.9683 | 0.9700 | 284 |
-| `neutrophil` | 0.9727 | 0.9640 | 0.9683 | 666 |
-| `platelet` | 1.0000 | 0.9957 | 0.9979 | 470 |
-| **Macro Avg / Total** | **0.9725** | **0.9768** | **0.9745** | **3,421** |
+| Technique | Where used |
+| :--- | :--- |
+| Exploratory Data Analysis (EDA) | `notebooks/exploration.ipynb` |
+| Data preprocessing & microscopy augmentation | `src/dataset.py` |
+| Imbalanced learning (inverse-frequency class weights) | `src/dataset.py`, `src/train.py` |
+| Transfer learning & multi-backbone factory | `src/model.py` (`ResNet18`, `MobileNetV3-Large`, `EfficientNet-B0`, `DenseNet121`) |
+| Two-stage partial fine-tuning & cosine scheduling | `src/model.py`, `src/train.py` |
+| Hyperparameter & loss ablation tuning | `configs/config.yaml`, `src/train.py` |
+| MLflow experiment tracking | `src/train.py`, `mlruns/` (`Blood_Cell_Transfer_Learning`) |
+| Multi-class evaluation & error analysis | `src/evaluate.py` |
+| Explainable AI (Grad-CAM) | `src/gradcam.py`, `src/evaluate.py` |
+| Interactive UI & CLI serving | `app/app.py` (Streamlit), `src/predict.py` |
+| Dockerized prediction app | `Dockerfile`, `.dockerignore` |
+| Automated testing & reproducibility | `tests/test_project.py`, `configs/config.yaml` |
 
-- **Grad-CAM Verification:** On correct predictions, Grad-CAM focuses tightly on diagnostic features—such as the bilobed nucleus and eosinophilic granules in `eosinophil`, segmented lobes in `neutrophil`, dense round nuclei in `erythroblast`/`lymphocyte`, and the central thrombocyte fragment in `platelet`.
-- **Error Analysis:** The confusion matrix shows that nearly all misclassifications occur between biologically adjacent granulocytic stages—specifically `immature granulocytes` vs. `neutrophil` (18 and 20 errors) and `immature granulocytes` vs. `basophil` (16 errors). Grad-CAM on misclassified neutrophils reveals attention on transitional band-shaped nuclei or pinkish cytoplasmic staining.
+### 3.2 Model Architecture
+Three ImageNet-pretrained architectures (`ResNet18`, `MobileNetV3-Large`, `EfficientNet-B0`) were implemented in `src/model.py` with regularized 8-class heads (`Dropout(0.2) + Linear`). Lightweight models keep weights compact (`15.61 MB` for `EfficientNet-B0`) for fast CPU Docker serving and GitHub-safe `mlruns/` commits. In-place activations are disabled so `GradCAM` (`src/gradcam.py`) hooks cleanly onto `features[-1]` (`7×7` spatial grid) and upsamples heatmaps to `224×224`.
 
-*(Insert `screenshots/training_result.png` and `screenshots/gradcam_grid.png` in the `.docx` report here.)*
-
----
-
-## 7. Prediction Pipeline
-
-The inference pipeline supports both CLI execution (`src/predict.py`) and interactive web serving (`app/app.py`):
-
-1. Loads `models/best_model.pth` and `models/model_metadata.json` (`backbone`, `image_size`, `class_names`, normalization statistics, and verified test metrics).
-2. Preprocesses any uploaded `.png`/`.jpg`/`.jpeg` cell image to `224 × 224` RGB and normalizes it.
-3. Executes forward pass + Grad-CAM backward pass in a single step, returning:
-   - Top predicted class & calibrated confidence percentage.
-   - Low-confidence safety warning whenever confidence `< 60%` (configurable in the UI).
-   - 3-panel visual explanation (Original Image, Grad-CAM Heatmap, Blended Overlay).
-   - Morphological context note and sorted 8-class probability bar chart + table.
-
-End-to-end verification on `data/samples/eosinophil_01.png` correctly predicted **`Eosinophil` with `97.07%` confidence** in both the CLI and the live Dockerized UI.
+### 3.3 Training Strategy
+Executed on 4-core CPU (`PyTorch 2.8.0+cpu`, `threads=4`, `batch_size=64`, `seed=42`) using two-stage fine-tuning: Stage 1 warms up the head (`freeze_epochs=1`, `AdamW` `lr=1e-3`); Stage 2 unfreezes only top semantic blocks (`mode='top_blocks'`, `lr=5e-4`, `CosineAnnealingLR`). Run 3 adds inverse-frequency class weights and label smoothing (`0.05`). Best checkpoints per run are chosen by validation Macro-F1, and the winning model (`EfficientNet-B0`) is promoted to `models/best_model.pth`.
 
 ---
 
-## 8. Docker Setup
+## 4. Experiments and Results
 
-To ensure zero-friction deployment across environments, the Streamlit prediction application is containerized using `Dockerfile`:
+### 4.1 MLflow Tracking
+Logged under `file:./mlruns` (`Blood_Cell_Transfer_Learning`) across 3 comparative runs with `mlruns/` preserved in Git:
 
-- **Base Image:** `python:3.9-slim`
-- **Dependencies:** Installs CPU-only `torch` and `torchvision` wheels alongside `streamlit`, `pillow`, `opencv-python-headless`, `numpy`, `pandas`, `matplotlib`, and `PyYAML`.
-- **Context Isolation:** `.dockerignore` excludes `data/`, `mlruns/`, `notebooks/`, `screenshots/`, and `.git/`, keeping the image lean.
-- **Healthcheck & Serving:** Exposes port `8501` with a built-in `/_stcore/health` check and launches `streamlit run app/app.py --server.port=8501 --server.address=0.0.0.0`.
+| Run Name | Backbone | Strategy | Weights / Smooth | Best Val F1 | Test Acc | Test Macro-F1 | Test ROC-AUC | CPU Time |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `run1_resnet18_frozen_baseline` | `resnet18` | 2 ep frozen | No / `0.00` | 0.8532 | 86.88% | 0.8455 | 0.9897 | 52.49 min |
+| `run2_mobilenetv3_large_finetune` | `mobilenet_v3_large` | 1 frz + 2 top | No / `0.00` | **0.9779** | 96.93% | 0.9671 | **0.9988** | 47.04 min |
+| `run3_efficientnet_b0_weighted_finetune` | `efficientnet_b0` | 1 frz + 3 top | **Yes / `0.05`** | 0.9727 | **97.43%** | **0.9745** | 0.9987 | 75.17 min |
 
-```bash
-docker build -t final-project-app:1.0 .
-docker run -p 8501:8501 final-project-app:1.0
-```
+![MLflow Runs](screenshots/mlflow_runs.png)
 
-*(Insert `screenshots/docker_app_running.png`, `screenshots/demo_output.png`, and `screenshots/demo_probabilities.png` in the `.docx` report here.)*
+### 4.2 Evaluation Results (`3,421` Held-Out Test Images — `EfficientNet-B0`)
+
+| Metric | Value |
+| :--- | :--- |
+| Test Accuracy | **97.43%** (`0.9743`) |
+| Test Macro-F1 | **97.45%** (`0.9745`) |
+| Test Macro Precision | **97.25%** (`0.9725`) |
+| Test Macro Recall | **97.68%** (`0.9768`) |
+| Test Macro ROC-AUC (OvR) | **0.9987** |
+
+Top-block fine-tuning improved accuracy by +10.55% over the frozen baseline, and class weighting gave minority classes `lymphocyte` and `basophil` `99.59%` and `99.18%` recall respectively. Residual errors mainly occur between adjacent granulocyte stages (`immature granulocytes` vs. `neutrophil`).
+
+![Evaluation Results](screenshots/training_result.png)
+![Grad-CAM Grid](screenshots/gradcam_grid.png)
 
 ---
 
-## 9. Limitations
+## 5. Prediction App and Docker
 
-1. **Single-Cell Crop Assumption:** The pipeline classifies centered single-cell crops (`224×224`) rather than full multi-cell blood smear slides.
-2. **Closed-Set Softmax Output:** Predictions are constrained to the 8 trained categories; out-of-distribution images still sum to 100%, though flagged when top confidence falls below 60%.
-3. **Single-Center Domain Bias:** BloodMNIST originates from one scanner (`CellaVision DM96`) and laboratory staining protocol, so external labs may introduce color/illumination shift.
-4. **Coarse Grad-CAM Spatial Resolution:** `7 × 7` final conv activations localize broad cellular regions rather than fine sub-cellular contours.
-5. **Maturation Boundary Overlap:** Morphological continuity between `immature granulocytes` and mature `neutrophil` accounts for the primary confusion pair.
+### 5.1 Prediction Pipeline
+Users upload a `.png`/`.jpg`/`.jpeg` image → preprocessed (`224×224` RGB + normalization) → `EfficientNet-B0` computes Softmax probabilities + `GradCAM` generates normalized heatmap & overlay → displays class, confidence, `< 60%` low-confidence warning, 3 visual panels, morphological context, and sorted 8-class probability bar chart.
+
+### 5.2 Prediction UI
+Built in Streamlit (`app/app.py`) with interactive opacity and confidence-threshold sliders. Uploading `eosinophil_01.png` predicted `Eosinophil` at `97.07%` confidence with Grad-CAM focusing on the bilobed nucleus and eosinophilic granules.
+
+![Docker App Running](screenshots/docker_app_running.png)
+![Demo Output](screenshots/demo_output.png)
+
+### 5.3 Docker Serving
+Containerized via `Dockerfile` (`python:3.9-slim` + CPU PyTorch wheels + Streamlit on port `8501` with healthcheck), excluding `data/` and `mlruns/` via `.dockerignore`. See `README.md` for build and run commands.
 
 ---
 
-## 10. Future Work
+## 6. Repository and Reproducibility
 
-1. Integrate a **two-stage object detection + classification** pipeline (e.g., YOLOv8 + EfficientNet-B0) to localize and classify multiple cells directly from whole blood smear images.
-2. Apply **stain normalization** (Macenko/Reinhard) and external cross-dataset validation (e.g., Raabin-WBC) to improve cross-scanner robustness.
-3. Add **uncertainty quantification** (temperature scaling / MC Dropout) and higher-resolution XAI methods (Grad-CAM++ / LayerCAM).
-4. Expand class coverage to include **pathological blasts and abnormal RBC morphologies** (e.g., leukemia blasts, sickle cells) for broader clinical screening utility.
+### 6.1 Repository Structure
+Includes `README.md`, `final_report.md`, `SICIP_Mrittika_Devi_Mati_100012928.pdf`, `requirements.txt`, `.gitignore`, `.dockerignore`, `Dockerfile`, `configs/`, `src/`, `app/`, `notebooks/`, `tests/`, `mlruns/`, `screenshots/`, `models/`, `data/.gitkeep`, and `artifacts/.gitkeep`.
+
+### 6.2 GitHub Rules
+Raw data (`data/`), virtual environments, caches (`__pycache__/`, `.pytest_cache/`), and temp artifacts are excluded via `.gitignore`; `mlruns/` is committed; all tracked files are `< 17 MB`.
+
+### 6.3 Reproducibility
+From a fresh clone: (1) install `requirements.txt`, (2) fetch `BloodMNIST` into `data/` via `src/data_download.py`, (3) run training with MLflow tracking, (4) review runs in MLflow UI, (5) run test evaluation, and (6) build and run the Dockerized Streamlit app on port `8501`.
+
+---
+
+## 7. Limitations and Future Work
+
+### 7.1 Limitations
+Single-cell crop assumption (`224×224`), `2.74×` class imbalance and single-scanner domain (`CellaVision DM96`), closed-set Softmax behavior (mitigated by `<60%` warning), coarse `7×7` Grad-CAM resolution with overlap between `immature granulocytes` and `neutrophil`, and slow local CPU training throughput.
+
+### 7.2 Future Improvements
+Multi-center datasets & stain normalization (e.g., Raabin-WBC), two-stage detection + classification (YOLOv8 + EfficientNet-B0) for whole smears, GPU hyperparameter optimization (Optuna), higher-resolution XAI (Grad-CAM++ / LayerCAM) + uncertainty calibration, and FastAPI + PDF report export.
+
+---
+
+## 8. Conclusion
+This project delivers a reproducible, interpretable 8-class blood cell classification pipeline achieving **97.43% accuracy**, **97.45% Macro-F1**, and **0.9987 ROC-AUC** with `EfficientNet-B0`, tracked across 3 MLflow runs, verified by 23 automated `pytest` tests and fresh-clone checks, and deployed via a Dockerized Streamlit Grad-CAM application.
+
+---
+
+## Appendix
+
+### A. Final Submission Checklist
+- [x] Selected approved domain (`Medical image analysis with deep learning`)
+- [x] Public GitHub repository ready
+- [x] Dataset not committed (`data/` gitignored); auto-downloads into `data/`
+- [x] Training uses MLflow (`mlruns/` committed, 3 runs logged, screenshots included)
+- [x] Prediction app supports upload and runs in Docker (screenshots included)
+- [x] Course techniques explicitly documented
+- [x] Deadline respected: **28 November 2026, 11:59 pm sharp**
+
+### B. Final Notes
+This project satisfies the mandatory certification requirement for the **SICIP Machine Learning and Deep Learning** program at BRAC University.

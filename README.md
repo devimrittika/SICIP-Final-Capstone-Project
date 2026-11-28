@@ -297,5 +297,5 @@ docker run -p 8501:8501 final-project-app:1.0
 
 ## 13. Final Project Report
 
-- A full written report covering all required sections is provided in [`final_report.md`](final_report.md).
-- For final program submission, format the report using the official template **`SICIP_TEMPLATE_final_report.docx`** from the shared Google Drive folder and export the final PDF named **`SICIP_NAME_ID.pdf`**.
+- **Official Final Report PDF:** [`SICIP_Mrittika_Devi_Mati_100012928.pdf`](SICIP_Mrittika_Devi_Mati_100012928.pdf) (prepared following `SICIP_TEMPLATE_final_report.docx` from the shared Google Drive folder — Trainee: **Mrittika Devi Mati**, ID: **`100012928`**).
+- **Markdown Version:** [`final_report.md`](final_report.md).
