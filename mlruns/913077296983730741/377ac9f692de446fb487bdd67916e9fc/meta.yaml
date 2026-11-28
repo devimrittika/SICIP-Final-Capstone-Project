@@ -1,0 +1,14 @@
+artifact_uri: file:///C:/Users/user1/Downloads/Final Project/mlruns/913077296983730741/377ac9f692de446fb487bdd67916e9fc/artifacts
+end_time: 1795813472317
+entry_point_name: ''
+experiment_id: '913077296983730741'
+lifecycle_stage: active
+run_id: 377ac9f692de446fb487bdd67916e9fc
+run_name: run2_mobilenetv3_large_finetune
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1795810532304
+status: 3
+tags: []
+user_id: user1

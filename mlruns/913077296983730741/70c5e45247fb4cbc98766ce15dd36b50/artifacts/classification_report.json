@@ -1,0 +1,70 @@
+{
+  "run_name": "run3_efficientnet_b0_weighted_finetune",
+  "backbone": "efficientnet_b0",
+  "test_accuracy": 0.9742765273311897,
+  "test_macro_f1": 0.9744520196145899,
+  "test_roc_auc_ovr": 0.9986688075773527,
+  "classification_report": {
+    "basophil": {
+      "precision": 0.9236641221374046,
+      "recall": 0.9918032786885246,
+      "f1-score": 0.9565217391304348,
+      "support": 244.0
+    },
+    "eosinophil": {
+      "precision": 0.9983974358974359,
+      "recall": 0.9983974358974359,
+      "f1-score": 0.9983974358974359,
+      "support": 624.0
+    },
+    "erythroblast": {
+      "precision": 0.9966887417218543,
+      "recall": 0.9678456591639871,
+      "f1-score": 0.9820554649265906,
+      "support": 311.0
+    },
+    "immature granulocytes": {
+      "precision": 0.9407665505226481,
+      "recall": 0.9326424870466321,
+      "f1-score": 0.9366869037294016,
+      "support": 579.0
+    },
+    "lymphocyte": {
+      "precision": 0.9758064516129032,
+      "recall": 0.9958847736625515,
+      "f1-score": 0.9857433808553971,
+      "support": 243.0
+    },
+    "monocyte": {
+      "precision": 0.9717314487632509,
+      "recall": 0.9683098591549296,
+      "f1-score": 0.9700176366843033,
+      "support": 284.0
+    },
+    "neutrophil": {
+      "precision": 0.9727272727272728,
+      "recall": 0.963963963963964,
+      "f1-score": 0.9683257918552036,
+      "support": 666.0
+    },
+    "platelet": {
+      "precision": 1.0,
+      "recall": 0.9957446808510638,
+      "f1-score": 0.997867803837953,
+      "support": 470.0
+    },
+    "accuracy": 0.9742765273311897,
+    "macro avg": {
+      "precision": 0.9724727529228462,
+      "recall": 0.9768240173036361,
+      "f1-score": 0.9744520196145899,
+      "support": 3421.0
+    },
+    "weighted avg": {
+      "precision": 0.9745621572805317,
+      "recall": 0.9742765273311897,
+      "f1-score": 0.9742986748742843,
+      "support": 3421.0
+    }
+  }
+}

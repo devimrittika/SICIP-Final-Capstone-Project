@@ -1,0 +1,14 @@
+artifact_uri: file:///C:/Users/user1/Downloads/Final Project/mlruns/913077296983730741/70c5e45247fb4cbc98766ce15dd36b50/artifacts
+end_time: 1795818206473
+entry_point_name: ''
+experiment_id: '913077296983730741'
+lifecycle_stage: active
+run_id: 70c5e45247fb4cbc98766ce15dd36b50
+run_name: run3_efficientnet_b0_weighted_finetune
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1795813510428
+status: 3
+tags: []
+user_id: user1

@@ -1,0 +1,31 @@
+{
+  "run_id": "70c5e45247fb4cbc98766ce15dd36b50",
+  "run_name": "run3_efficientnet_b0_weighted_finetune",
+  "backbone": "efficientnet_b0",
+  "dropout": 0.2,
+  "image_size": 224,
+  "class_names": [
+    "basophil",
+    "eosinophil",
+    "erythroblast",
+    "immature granulocytes",
+    "lymphocyte",
+    "monocyte",
+    "neutrophil",
+    "platelet"
+  ],
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "val_macro_f1": 0.9727,
+  "test_accuracy": 0.9743,
+  "test_macro_f1": 0.9745,
+  "test_roc_auc_ovr": 0.9987
+}
