@@ -68,6 +68,7 @@ def build_model(
 
 
 def get_classifier_modules(model: nn.Module, backbone: str) -> List[nn.Module]:
+    """Return the final classification module(s) for a supported backbone."""
     backbone = backbone.lower()
     if backbone == "resnet18":
         return [model.fc]

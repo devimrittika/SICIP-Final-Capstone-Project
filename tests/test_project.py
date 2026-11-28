@@ -23,7 +23,8 @@ from src.evaluate import denormalize_image, run_evaluation, save_confusion_matri
 from src.gradcam import GradCAM, create_gradcam_visuals
 from src.model import SUPPORTED_BACKBONES, build_model, get_gradcam_target_layer, set_backbone_trainable
 from src.predict import load_inference_bundle, predict_with_gradcam, save_prediction_figure
-from src.train import save_training_curves, set_seed, train_one_epoch, validate_one_epoch
+from src.train import save_training_curves, train_one_epoch, validate_one_epoch
+from src.utils import load_config, set_seed
 
 
 # ---------------------------------------------------------------------------
@@ -47,6 +48,7 @@ def test_required_project_structure_and_guideline_files() -> None:
         "src/train.py",
         "src/evaluate.py",
         "src/predict.py",
+        "src/utils.py",
         "app/app.py",
         "notebooks/exploration.ipynb",
         "models/best_model.pth",
@@ -96,8 +98,7 @@ def test_readme_contains_all_mandatory_sections() -> None:
 
 
 def test_config_yaml_validity() -> None:
-    with open(PROJECT_ROOT / "configs/config.yaml", "r", encoding="utf-8") as f:
-        cfg = yaml.safe_load(f)
+    cfg = load_config(str(PROJECT_ROOT / "configs/config.yaml"))
 
     assert cfg["data"]["dataset_name"] == "bloodmnist"
     assert cfg["data"]["image_size"] == 224

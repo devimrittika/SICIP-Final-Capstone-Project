@@ -49,7 +49,6 @@ training:
   label_smoothing: 0.05
   use_class_weights: true
   dropout: 0.2
-  patience: 3
 
 # Comparative experiments for `python src/train.py --config configs/config.yaml --all-experiments`
 experiments:

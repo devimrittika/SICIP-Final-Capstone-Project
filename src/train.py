@@ -1,16 +1,16 @@
 from __future__ import annotations
 
-import argparse
-import json
-import random
-import sys
-import time
 from pathlib import Path
+import sys
 from typing import Dict, List, Optional, Tuple
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+
+import argparse
+import json
+import time
 
 import matplotlib
 matplotlib.use("Agg")
@@ -21,7 +21,6 @@ import torch
 import torch.nn as nn
 from sklearn.metrics import accuracy_score, f1_score
 from tqdm import tqdm
-import yaml
 
 from src.dataset import build_dataloaders
 from src.evaluate import (
@@ -31,19 +30,7 @@ from src.evaluate import (
     save_roc_curves,
 )
 from src.model import build_model, set_backbone_trainable
-
-
-def set_seed(seed: int) -> None:
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
-
-
-def load_config(config_path: str) -> Dict:
-    with open(config_path, "r", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+from src.utils import load_config, set_seed
 
 
 def train_one_epoch(

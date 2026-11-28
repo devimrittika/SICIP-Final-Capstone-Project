@@ -84,6 +84,7 @@ def build_dataloaders(
     config: Dict,
     batch_size: int,
 ) -> Tuple[DataLoader, DataLoader, DataLoader, torch.Tensor]:
+    """Create train, val, and test DataLoaders along with training-set class weights."""
     data_cfg = config["data"]
     image_size = int(data_cfg["image_size"])
     root_dir = data_cfg["root_dir"]

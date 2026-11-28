@@ -1,14 +1,15 @@
 from __future__ import annotations
 
-import argparse
-import json
-import sys
 from pathlib import Path
+import sys
 from typing import Dict, List, Optional, Tuple
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+
+import argparse
+import json
 
 import matplotlib
 matplotlib.use("Agg")
@@ -20,6 +21,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from sklearn.metrics import (
     accuracy_score,
+    auc,
     classification_report,
     confusion_matrix,
     f1_score,
@@ -27,20 +29,14 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
     roc_curve,
-    auc,
 )
 from sklearn.preprocessing import label_binarize
 from torch.utils.data import DataLoader
-import yaml
 
 from src.dataset import BloodCellDataset, get_transforms
 from src.gradcam import GradCAM, create_gradcam_visuals
 from src.model import build_model, get_gradcam_target_layer
-
-
-def load_config(config_path: str) -> Dict:
-    with open(config_path, "r", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+from src.utils import load_config
 
 
 def denormalize_image(tensor_img: torch.Tensor, mean: List[float], std: List[float]) -> np.ndarray:
@@ -261,7 +257,8 @@ def evaluate_saved_model(config: Dict, model_path: Optional[str] = None, metadat
 
     _, eval_tf = get_transforms(image_size, data_cfg["mean"], data_cfg["std"])
     test_ds = BloodCellDataset("test", data_cfg["root_dir"], image_size, eval_tf, download=True)
-    test_loader = DataLoader(test_ds, batch_size=32, shuffle=False, num_workers=int(data_cfg.get("num_workers", 0)))
+    batch_size = int(config.get("training", {}).get("batch_size", 64))
+    test_loader = DataLoader(test_ds, batch_size=batch_size, shuffle=False, num_workers=int(data_cfg.get("num_workers", 0)))
 
     results = run_evaluation(model, test_loader, device, class_names)
 

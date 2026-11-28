@@ -3,19 +3,21 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from pathlib import Path
-from typing import Dict
+import sys
+from typing import Any, Dict
 
-import yaml
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from medmnist import INFO, BloodMNIST
 from PIL import Image
 
-
-def load_config(config_path: str) -> Dict:
-    with open(config_path, "r", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+from src.utils import load_config
 
 
-def download_bloodmnist(config: Dict) -> None:
+def download_bloodmnist(config: Dict[str, Any]) -> None:
+    """Download BloodMNIST splits into data/raw and export sample test PNGs to data/samples."""
     data_cfg = config["data"]
     root_dir = Path(data_cfg["root_dir"])
     samples_dir = Path(data_cfg["samples_dir"])
@@ -38,7 +40,7 @@ def download_bloodmnist(config: Dict) -> None:
         for idx in sorted(label_map.keys()):
             print(f"  - Class {idx} ({label_map[idx]}): {counts.get(idx, 0)}")
 
-    # Export a few representative test images to data/samples/ for CLI & UI demos
+    # Export representative unseen test images locally so CLI/UI can be tested immediately
     test_ds = datasets["test"]
     saved_counts: Dict[int, int] = {idx: 0 for idx in label_map}
     total_target = len(label_map) * samples_per_class
@@ -63,6 +65,7 @@ def download_bloodmnist(config: Dict) -> None:
 
 
 def main() -> None:
+    """CLI entrypoint for automated BloodMNIST fetching."""
     parser = argparse.ArgumentParser(description="Download BloodMNIST dataset into local data/ directory.")
     parser.add_argument("--config", type=str, default="configs/config.yaml", help="Path to config YAML.")
     args = parser.parse_args()

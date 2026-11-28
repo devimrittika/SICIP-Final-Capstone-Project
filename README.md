@@ -52,6 +52,7 @@ This project implements a reproducible, end-to-end deep learning pipeline for **
 final-project/
 ├── README.md
 ├── final_report.md
+├── SICIP_Mrittika_Devi_Mati_100012928.pdf
 ├── requirements.txt
 ├── .gitignore                 # Ignores data/, artifacts/, cache; keeps mlruns/
 ├── .dockerignore
@@ -66,11 +67,14 @@ final-project/
 │   ├── gradcam.py             # Hook-based Grad-CAM & overlay generation
 │   ├── train.py               # Training loop & MLflow experiment logging
 │   ├── evaluate.py            # Test-set metrics, confusion matrix, ROC, Grad-CAM grid
-│   └── predict.py             # CLI single-image inference + Grad-CAM output
+│   ├── predict.py             # CLI single-image inference + Grad-CAM output
+│   └── utils.py               # Shared YAML config loader and deterministic seed helper
 ├── app/
 │   └── app.py                 # Streamlit upload UI with Grad-CAM & probability chart
 ├── notebooks/
 │   └── exploration.ipynb      # Exploratory data analysis (class balance & sample grid)
+├── tests/
+│   └── test_project.py        # 23 unit, integration, and isolated CLI E2E tests (pytest)
 ├── mlruns/                    # Committed MLflow experiment tracking evidence
 ├── screenshots/               # MLflow, evaluation, Docker, and UI screenshots
 ├── models/
@@ -231,10 +235,14 @@ python src/evaluate.py
 - **Correct Predictions:** Grad-CAM consistently localizes on clinically meaningful morphology—nuclear segmentation in `neutrophil`, dense purple granules in `basophil`, bilobed nucleus and eosinophilic granules in `eosinophil`, circular dense nucleus in `erythroblast`, kidney-shaped nucleus in `monocyte`, and the central thrombocyte fragment in `platelet` (ignoring surrounding erythrocytes).
 - **Misclassification Insights:** As visible in the confusion matrix and the bottom two rows of `gradcam_grid.png`, the largest residual confusion occurs between biologically adjacent myeloid maturation stages (`immature granulocytes` vs. `neutrophil`: 18 + 20 errors), where transitional band-like nuclei blur the class boundary.
 
-### Local CLI Prediction Demo
+### Local CLI Prediction Demo & Automated Tests
 
 ```bash
+# Single-image CLI inference + Grad-CAM output
 python src/predict.py --input data/samples/eosinophil_01.png --output artifacts/demo_predict_eosinophil.png
+
+# Run unit, integration, and isolated CLI end-to-end tests (23 tests)
+python -m pytest -v tests/test_project.py
 ```
 
 ---

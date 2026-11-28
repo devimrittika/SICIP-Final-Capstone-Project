@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Tuple
 
 # Ensure project root is on sys.path when launched via `streamlit run app/app.py`
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -13,6 +14,7 @@ import streamlit as st
 from PIL import Image
 
 from src.predict import load_inference_bundle, predict_with_gradcam
+from src.utils import load_config
 
 
 CELL_DESCRIPTIONS = {
@@ -36,13 +38,26 @@ st.set_page_config(
 
 @st.cache_resource
 def get_model_bundle():
+    """Load and cache the trained model, metadata, and target compute device."""
     return load_inference_bundle(
         model_path=str(PROJECT_ROOT / "models" / "best_model.pth"),
         metadata_path=str(PROJECT_ROOT / "models" / "model_metadata.json"),
     )
 
 
+@st.cache_data
+def get_gradcam_defaults() -> Tuple[float, float]:
+    """Read Grad-CAM slider defaults from config.yaml with safe fallbacks."""
+    cfg_path = PROJECT_ROOT / "configs" / "config.yaml"
+    if cfg_path.exists():
+        cfg = load_config(str(cfg_path))
+        g_cfg = cfg.get("gradcam", {})
+        return float(g_cfg.get("default_alpha", 0.45)), float(g_cfg.get("low_confidence_threshold", 0.60))
+    return 0.45, 0.60
+
+
 def main() -> None:
+    """Render the Streamlit Blood Cell XAI prediction and Grad-CAM interface."""
     st.title("🔬 Peripheral Blood Cell Classification with Transfer Learning & Grad-CAM")
     st.markdown(
         "Upload a microscopic peripheral blood cell image to classify it across **8 clinical cell types** "
@@ -66,8 +81,9 @@ def main() -> None:
         st.markdown(f"**Test ROC-AUC (OvR):** `{metadata.get('test_roc_auc_ovr', 0):.4f}`")
 
         st.divider()
-        alpha = st.slider("Grad-CAM Overlay Opacity", min_value=0.15, max_value=0.80, value=0.45, step=0.05)
-        conf_threshold = st.slider("Low-Confidence Warning Threshold", min_value=0.30, max_value=0.90, value=0.60, step=0.05)
+        default_alpha, default_conf = get_gradcam_defaults()
+        alpha = st.slider("Grad-CAM Overlay Opacity", min_value=0.15, max_value=0.80, value=default_alpha, step=0.05)
+        conf_threshold = st.slider("Low-Confidence Warning Threshold", min_value=0.30, max_value=0.90, value=default_conf, step=0.05)
 
         st.divider()
         st.subheader("Supported Blood Cell Classes")

@@ -135,7 +135,7 @@ Containerized via `Dockerfile` (`python:3.9-slim` + CPU PyTorch wheels + Streaml
 ## 6. Repository and Reproducibility
 
 ### 6.1 Repository Structure
-Includes `README.md`, `final_report.md`, `SICIP_Mrittika_Devi_Mati_100012928.pdf`, `requirements.txt`, `.gitignore`, `.dockerignore`, `Dockerfile`, `configs/`, `src/`, `app/`, `notebooks/`, `tests/`, `mlruns/`, `screenshots/`, `models/`, `data/.gitkeep`, and `artifacts/.gitkeep`.
+Includes `README.md`, `final_report.md`, `SICIP_Mrittika_Devi_Mati_100012928.pdf`, `requirements.txt`, `.gitignore`, `.dockerignore`, `Dockerfile`, `configs/`, `src/` (`data_download.py`, `dataset.py`, `model.py`, `gradcam.py`, `train.py`, `evaluate.py`, `predict.py`, `utils.py`), `app/`, `notebooks/`, `tests/`, `mlruns/`, `screenshots/`, `models/`, `data/.gitkeep`, and `artifacts/.gitkeep`.
 
 ### 6.2 GitHub Rules
 Raw data (`data/`), virtual environments, caches (`__pycache__/`, `.pytest_cache/`), and temp artifacts are excluded via `.gitignore`; `mlruns/` is committed; all tracked files are `< 17 MB`.

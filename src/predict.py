@@ -26,6 +26,7 @@ def load_inference_bundle(
     model_path: str = "models/best_model.pth",
     metadata_path: str = "models/model_metadata.json",
 ) -> Tuple[torch.nn.Module, Dict, torch.device]:
+    """Load trained weights and model metadata for single-image inference."""
     meta_file = Path(metadata_path)
     ckpt_file = Path(model_path)
     if not meta_file.exists() or not ckpt_file.exists():
@@ -56,6 +57,7 @@ def predict_with_gradcam(
     device: torch.device,
     alpha: float = 0.45,
 ) -> Dict:
+    """Run RGB preprocessing, Softmax inference, and Grad-CAM visualization on one PIL image."""
     image_size = int(metadata["image_size"])
     class_names: List[str] = metadata["class_names"]
     alpha = float(np.clip(alpha, 0.0, 1.0))
@@ -93,6 +95,7 @@ def predict_with_gradcam(
 
 
 def save_prediction_figure(result: Dict, out_path: Path) -> None:
+    """Save side-by-side Input, Grad-CAM Heatmap, and Overlay figure to disk."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.8))
     axes[0].imshow(result["rgb_image"])
